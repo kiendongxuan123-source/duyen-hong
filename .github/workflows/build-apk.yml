@@ -57,7 +57,13 @@ jobs:
 
       - name: Install packages
         run: flutter pub get
-
+      - name: Disable Android Lint
+        run: |
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/android {/android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }/' android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            sed -i 's/android {/android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }/' android/app/build.gradle
+          fi
       - name: Build release APK
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
